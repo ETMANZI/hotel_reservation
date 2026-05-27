@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-3xl" id="receipt">
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+        <div class="bg-gradient-to-r from-indigo-700 to-blue-800 px-6 py-5 text-white">
+            <div class="flex justify-between items-center flex-wrap">
+                <div>
+                    <h1 class="text-2xl font-bold">🧾 Reservation Receipt</h1>
+                    <p class="text-indigo-100 text-sm">Valid proof of booking</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-mono">{{ reservation.reservation_code }}</p>
+                    <p class="text-xs opacity-80">Issued: {% now "F j, Y H:i" %}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-5">
+            <!-- Guest info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="text-gray-500 text-xs uppercase font-semibold">Guest</h3>
+                    <p class="text-gray-800 font-medium">{{ reservation.guest_name }}</p>
+                    <p class="text-gray-600 text-sm">{{ reservation.guest_email }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-xs uppercase font-semibold">Booking Status</h3>
+                    <span class="inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-semibold 
+                        {% if reservation.status == 'active' %}bg-green-100 text-green-800
+                        {% elif reservation.status == 'cancelled' %}bg-red-100 text-red-800
+                        {% elif reservation.status == 'completed' %}bg-blue-100 text-blue-800{% endif %}">
+                        {{ reservation.status|upper }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Room & stay -->
+            <div class="border-t pt-4">
+                <h3 class="text-gray-500 text-xs uppercase font-semibold">Room & Stay</h3>
+                <div class="mt-1 text-sm">
+                    <p><span class="font-medium">Room type:</span> {{ reservation.room.name }}</p>
+                    <p><span class="font-medium">Bed type:</span> {{ reservation.room.bed_type|default:"—" }}</p>
+                    <p><span class="font-medium">Room size:</span> {{ reservation.room.room_size|default:"—" }}</p>
+                    <p><span class="font-medium">View:</span> {{ reservation.room.view_type|default:"—" }}</p>
+                    <p><span class="font-medium">Floor:</span> {{ reservation.room.floor_level|default:"—" }}</p>
+                    <p><span class="font-medium">Inner phone:</span> {{ reservation.room.inner_phone|default:"—" }}</p>
+                </div>
+            </div>
+
+            <div class="border-t pt-4">
+                <h3 class="text-gray-500 text-xs uppercase font-semibold">Dates & Occupancy</h3>
+                <p class="text-sm"><span class="font-medium">Check‑in:</span> {{ reservation.check_in|date:"l, F j, Y" }}</p>
+                <p class="text-sm"><span class="font-medium">Check‑out:</span> {{ reservation.check_out|date:"l, F j, Y" }}</p>
+                <p class="text-sm"><span class="font-medium">Number of rooms:</span> {{ reservation.num_rooms }}</p>
+                <p class="text-sm"><span class="font-medium">Nights:</span> {{ reservation.check_out|timeuntil:reservation.check_in }}</p>
+            </div>
+
+            <!-- Payment summary -->
+            <div class="border-t pt-4">
+                <h3 class="text-gray-500 text-xs uppercase font-semibold">Payment Summary</h3>
+                <div class="flex justify-between text-sm mt-1">
+                    <span>Room rate per night</span>
+                    <span>${{ reservation.room.price_per_night }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span>Total rooms × nights</span>
+                    <span>${{ reservation.total_price }}</span>
+                </div>
+                <div class="border-t border-gray-200 my-2"></div>
+                <div class="flex justify-between text-lg font-bold text-indigo-700">
+                    <span>Total paid</span>
+                    <span>${{ reservation.total_price }}</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">* Includes all taxes and fees</p>
+            </div>
+
+            <!-- Additional info if active -->
+            {% if reservation.status == 'active' %}
+            <div class="bg-green-50 p-3 rounded-lg text-xs text-green-800">
+                <i class="fas fa-check-circle"></i> Your room is confirmed. Cancellation is free up to 48h before check‑in.
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between flex-wrap gap-3">
+            <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm transition">
+                <i class="fas fa-print mr-1"></i> Print Receipt
+            </button>
+            <a href="{% url 'user_reservations' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-sm transition">
+                Back to My Bookings
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        body * { visibility: hidden; }
+        #receipt, #receipt * { visibility: visible; }
+        #receipt { position: absolute; top: 0; left: 0; width: 100%; margin: 0; padding: 0; }
+        button, a { display: none !important; }
+    }
+</style>
+{% endblock %}

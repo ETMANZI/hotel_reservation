@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-7xl">
+    <div class="flex justify-between items-center mb-5 flex-wrap gap-3">
+        <h1 class="text-2xl font-bold text-gray-800">📊 Admin Dashboard</h1>
+        <div class="flex gap-3">
+            <a href="{% url 'admin_add_reservation' %}" class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">+ Walk‑in Reservation</a>
+            <a href="{% url 'admin_logout' %}" class="bg-red-500 hover:bg-red-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">Logout</a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid md:grid-cols-3 gap-5">
+        <!-- Total Rooms -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+                <i class="fas fa-door-open text-2xl text-blue-500"></i>
+                <p class="text-3xl font-bold text-gray-800">{{ total_rooms }}</p>
+            </div>
+            <p class="text-gray-600 text-sm mt-2">Total Rooms</p>
+        </div>
+
+        <!-- Active Reservations -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-green-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+                <i class="fas fa-calendar-check text-2xl text-green-500"></i>
+                <p class="text-3xl font-bold text-gray-800">{{ total_reservations }}</p>
+            </div>
+            <p class="text-gray-600 text-sm mt-2">Active Reservations</p>
+        </div>
+
+        <!-- Revenue -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500 hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+                <i class="fas fa-dollar-sign text-2xl text-amber-500"></i>
+                <p class="text-3xl font-bold text-gray-800">${{ total_revenue|floatformat:2 }}</p>
+            </div>
+            <p class="text-gray-600 text-sm mt-2">Revenue</p>
+        </div>
+    </div>
+
+    <!-- Recent Reservations Section -->
+    <div class="mt-8 bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-800">🔖 Recent Reservations</h2>
+        </div>
+        <div class="p-0">
+            {% if recent_reservations %}
+            <ul class="divide-y divide-gray-100">
+                {% for res in recent_reservations %}
+                <li class="px-5 py-3 hover:bg-gray-50 transition flex flex-wrap justify-between items-center text-sm">
+                    <div>
+                        <span class="font-medium text-gray-800">{{ res.guest_name }}</span>
+                        <span class="text-gray-500 mx-2">•</span>
+                        <span class="text-gray-600">{{ res.room.name }}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-indigo-700 font-medium">${{ res.total_price }}</span>
+                        <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold
+                            {% if res.status == 'active' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ res.status }}
+                        </span>
+                        <!-- Receipt button (always visible) -->
+                        <a href="{% url 'reservation_receipt' res.id %}" 
+                           target="_blank" 
+                           class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium px-3 py-1 rounded-lg transition">
+                            📄 Receipt
+                        </a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="px-5 py-8 text-center text-gray-400 text-sm">No recent reservations</div>
+            {% endif %}
+        </div>
+        <div class="px-5 py-4 bg-gray-50 border-t border-gray-100 flex flex-wrap gap-3">
+            <a href="{% url 'admin_reservations' %}" class="inline-flex items-center bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                Manage All Reservations
+            </a>
+            <a href="{% url 'admin_rooms' %}" class="inline-flex items-center bg-gray-700 hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                Manage Rooms
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

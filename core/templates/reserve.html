@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-12 max-w-7xl">
+    <div class="flex flex-col md:flex-row gap-8">
+        
+        <!-- LEFT COLUMN: Reservation Form -->
+        <div class="md:w-2/3">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden sticky top-24">
+                <div class="bg-gradient-to-r from-indigo-600 to-blue-700 px-8 py-5">
+                    <h1 class="text-2xl font-bold text-white">📅 Reserve Your Stay</h1>
+                    <p class="text-indigo-100 text-sm mt-1">Fill in the details – rooms are deducted instantly</p>
+                </div>
+
+                <form method="POST" class="p-6" id="reservationForm">
+                    {% csrf_token %}
+                    
+                    <!-- Display non-field errors (e.g., room availability exceeded) -->
+                    {% if form.non_field_errors %}
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded">
+                        {% for error in form.non_field_errors %}
+                            <p class="text-sm font-medium">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Optional: display field-specific errors inline (uncomment if needed) -->
+                    {% for field in form %}
+                        {% if field.errors %}
+                            <div class="bg-red-50 border border-red-200 text-red-700 p-3 mb-4 rounded">
+                                <strong class="text-xs uppercase">{{ field.label }}</strong>
+                                {% for error in field.errors %}
+                                    <p class="text-sm">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1 text-sm"><i class="fas fa-user mr-1 text-indigo-500"></i>Full Name</label>
+                            {{ form.guest_name }}
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1 text-sm"><i class="fas fa-envelope mr-1 text-indigo-500"></i>Email</label>
+                            {{ form.guest_email }}
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1 text-sm"><i class="fas fa-bed mr-1 text-indigo-500"></i>Room Type</label>
+                            {{ form.room }}
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1 text-sm"><i class="fas fa-door-open mr-1 text-indigo-500"></i>Number of Rooms</label>
+                            {{ form.num_rooms }}
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1 text-sm"><i class="fas fa-calendar-alt mr-1 text-indigo-500"></i>Check‑in</label>
+                            {{ form.check_in }}
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1 text-sm"><i class="fas fa-calendar-check mr-1 text-indigo-500"></i>Check‑out</label>
+                            {{ form.check_out }}
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-gray-50 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-center border">
+                        <span class="text-base font-semibold text-gray-700">💰 Total Price</span>
+                        <span id="totalPriceDisplay" class="text-2xl font-bold text-indigo-700">$0.00</span>
+                    </div>
+
+                    <button type="submit" class="mt-6 w-full bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-semibold py-3 rounded-xl text-base shadow-md transition transform hover:scale-[1.01]">
+                        ✨ Confirm Reservation ✨
+                    </button>
+                    <p class="text-xs text-center text-gray-400 mt-3">* Room availability is updated immediately after booking.</p>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Benefits & Attractive Info (unchanged) -->
+        <div class="md:w-1/3">
+            <div class="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-2xl shadow-lg p-5 sticky top-24">
+                <div class="text-center mb-5">
+                    <i class="fas fa-gem text-3xl text-amber-600"></i>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1">Why book with us?</h2>
+                    <p class="text-gray-600 text-xs">Experience hospitality like never before</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-start gap-2">
+                        <i class="fas fa-check-circle text-green-500 text-base mt-0.5"></i>
+                        <div><span class="font-semibold text-sm block">Best Price Guarantee</span><span class="text-xs text-gray-600">Found a lower rate? We'll match it.</span></div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fas fa-headset text-blue-500 text-base mt-0.5"></i>
+                        <div><span class="font-semibold text-sm block">24/7 Concierge Service</span><span class="text-xs text-gray-600">We're here for you anytime, anywhere.</span></div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fas fa-wifi text-indigo-500 text-base mt-0.5"></i>
+                        <div><span class="font-semibold text-sm block">Free High‑Speed Wi‑Fi</span><span class="text-xs text-gray-600">Stay connected throughout your stay.</span></div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fas fa-swimming-pool text-teal-500 text-base mt-0.5"></i>
+                        <div><span class="font-semibold text-sm block">Rooftop Infinity Pool</span><span class="text-xs text-gray-600">Breathtaking city views & relaxation.</span></div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fas fa-utensils text-orange-500 text-base mt-0.5"></i>
+                        <div><span class="font-semibold text-sm block">Gourmet Breakfast Included</span><span class="text-xs text-gray-600">Start your day with a delicious buffet.</span></div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fas fa-calendar-week text-purple-500 text-base mt-0.5"></i>
+                        <div><span class="font-semibold text-sm block">Free Cancellation</span><span class="text-xs text-gray-600">Up to 48h before check‑in, no fees.</span></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-amber-200 text-center">
+                    <div class="flex justify-center space-x-1 text-amber-500 text-sm">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="text-xs text-gray-600 mt-1">Rated 4.8/5 by 2,500+ guests</p>
+                    <p class="text-xs text-gray-500 mt-1">“Absolutely magical stay – will come back!” – Sarah, UK</p>
+                </div>
+
+                <div class="mt-5 bg-white/70 rounded-xl p-2 text-center">
+                    <i class="fas fa-shield-alt text-green-600 text-sm mr-1"></i>
+                    <span class="text-xs font-medium">Secure booking & SSL encrypted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Price Calculation Script -->
+<script>
+    const roomSelect = document.getElementById('id_room');
+    const numRooms = document.getElementById('id_num_rooms');
+    const checkIn = document.getElementById('id_check_in');
+    const checkOut = document.getElementById('id_check_out');
+    const totalSpan = document.getElementById('totalPriceDisplay');
+
+    function getSelectedPrice() {
+        const selected = roomSelect.options[roomSelect.selectedIndex];
+        if (!selected || !selected.value) return 0;
+        const text = selected.text;
+        const match = text.match(/\$(\d+(?:\.\d+)?)/);
+        return match ? parseFloat(match[1]) : 0;
+    }
+
+    function calculateTotal() {
+        const price = getSelectedPrice();
+        const rooms = parseInt(numRooms.value) || 0;
+        if (!checkIn.value || !checkOut.value) {
+            totalSpan.innerText = '$0.00';
+            return;
+        }
+        const inDate = new Date(checkIn.value);
+        const outDate = new Date(checkOut.value);
+        if (outDate <= inDate) {
+            totalSpan.innerText = '$0.00';
+            return;
+        }
+        const nights = (outDate - inDate) / (1000 * 60 * 60 * 24);
+        const total = price * nights * rooms;
+        totalSpan.innerText = `$${total.toFixed(2)}`;
+    }
+
+    roomSelect.addEventListener('change', calculateTotal);
+    numRooms.addEventListener('input', calculateTotal);
+    checkIn.addEventListener('change', calculateTotal);
+    checkOut.addEventListener('change', calculateTotal);
+    calculateTotal();
+</script>
+
+<style>
+    input, select {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.75rem;
+        transition: all 0.2s;
+        background-color: white;
+        font-size: 0.875rem;
+    }
+    input:focus, select:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+    select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1rem;
+    }
+</style>
+{% endblock %}

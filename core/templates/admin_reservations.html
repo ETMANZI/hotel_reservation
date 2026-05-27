@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-6 max-w-7xl">
+    <h1 class="text-2xl font-bold mb-4">📋 All Reservations</h1>
+    <div class="overflow-x-auto bg-white rounded-xl shadow-sm">
+        <table class="min-w-full text-sm">
+            <thead class="bg-gray-100 text-gray-700 text-xs font-semibold uppercase tracking-wider">
+                <tr>
+                    <th class="px-4 py-3 text-left">Code</th>
+                    <th class="px-4 py-3 text-left">Guest</th>
+                    <th class="px-4 py-3 text-left">Room</th>
+                    <th class="px-4 py-3 text-left">Dates</th>
+                    <th class="px-4 py-3 text-left">Total</th>
+                    <th class="px-4 py-3 text-left">Status</th>
+                    <th class="px-4 py-3 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for r in reservations %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-2 font-mono text-xs">{{ r.reservation_code }}</td>
+                    <td class="px-4 py-2">
+                        <span class="font-medium text-gray-800">{{ r.guest_name }}</span>
+                        <div class="text-gray-500 text-xs">{{ r.guest_email }}</div>
+                    </td>
+                    <td class="px-4 py-2 text-gray-700 text-sm">
+                        {{ r.room.name }}
+                        <div class="text-gray-400 text-xs">Phone: {{ r.room.inner_phone }}</div>
+                    </td>
+                    <td class="px-4 py-2 text-gray-700 text-xs whitespace-nowrap">
+                        {{ r.check_in }} → {{ r.check_out }}
+                    </td>
+                    <td class="px-4 py-2 font-medium text-gray-800 text-sm">${{ r.total_price }}</td>
+                    <td class="px-4 py-2">
+                        <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold
+                            {% if r.status == 'active' %}bg-green-100 text-green-800
+                            {% elif r.status == 'cancelled' %}bg-red-100 text-red-800
+                            {% elif r.status == 'completed' %}bg-blue-100 text-blue-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2">
+                        {% if r.status == 'active' %}
+                        <div class="flex gap-3">
+                            <a href="{% url 'admin_checkout_reservation' r.id %}"
+                               class="text-blue-600 hover:text-blue-800 text-xs font-medium transition"
+                               onclick="return confirm('Check out this guest? The rooms will become available for new bookings.')">
+                               Checkout
+                            </a>
+                            <a href="{% url 'admin_cancel_reservation' r.id %}"
+                               class="text-red-600 hover:text-red-800 text-xs font-medium transition"
+                               onclick="return confirm('Cancel this reservation? This will restore room availability.')">
+                               Cancel
+                            </a>
+                        </div>
+                        {% else %}
+                        <span class="text-gray-400 text-xs">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-6">
+        <a href="{% url 'admin_dashboard' %}" class="inline-flex items-center text-indigo-600 hover:text-indigo-800 text-sm transition">
+            ← Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-3xl" id="receipt">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
+        <!-- Header with gradient -->
+        <div class="bg-gradient-to-r from-green-700 to-emerald-800 px-8 py-6 text-white">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold">🧾 Checkout Receipt</h1>
+                    <p class="text-green-100 text-sm mt-1">Thank you for staying with us</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-mono">Reservation #{{ reservation.reservation_code }}</p>
+                    <p class="text-xs opacity-90">Issued: {% now "F j, Y H:i" %}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guest & Stay Information -->
+        <div class="p-6 border-b border-gray-100">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-gray-500 text-xs uppercase tracking-wider font-semibold">Guest Information</h3>
+                    <p class="text-gray-800 font-medium mt-1">{{ reservation.guest_name }}</p>
+                    <p class="text-gray-600 text-sm">{{ reservation.guest_email }}</p>
+                </div>
+                <div>
+                    <h3 class="text-gray-500 text-xs uppercase tracking-wider font-semibold">Stay Period</h3>
+                    <p class="text-gray-800 font-medium mt-1">{{ reservation.check_in }} → {{ reservation.check_out }}</p>
+                    <p class="text-gray-600 text-sm">{{ reservation.check_out|timeuntil:reservation.check_in }} nights</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Details -->
+        <div class="p-6 border-b border-gray-100">
+            <h3 class="text-gray-500 text-xs uppercase tracking-wider font-semibold">Room Details</h3>
+            <div class="mt-2">
+                <p class="text-lg font-bold text-gray-800">{{ reservation.room.name }}</p>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 mt-1">
+                    {% if reservation.room.bed_type %}<span><i class="fas fa-bed"></i> {{ reservation.room.bed_type }}</span>{% endif %}
+                    {% if reservation.room.room_size %}<span><i class="fas fa-expand"></i> {{ reservation.room.room_size }}</span>{% endif %}
+                    {% if reservation.room.max_guests %}<span><i class="fas fa-user-friends"></i> Max {{ reservation.room.max_guests }}</span>{% endif %}
+                    {% if reservation.room.view_type %}<span><i class="fas fa-eye"></i> {{ reservation.room.view_type }}</span>{% endif %}
+                </div>
+                <div class="text-sm text-gray-500 mt-2">
+                    <i class="fas fa-phone-alt"></i> Inner phone: {{ reservation.room.inner_phone|default:"Not assigned" }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="p-6 bg-gray-50">
+            <h3 class="text-gray-500 text-xs uppercase tracking-wider font-semibold">Payment Summary</h3>
+            <div class="mt-3 space-y-2">
+                <div class="flex justify-between text-sm">
+                    <span>Room rate (per night)</span>
+                    <span>${{ reservation.room.price_per_night }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span>Number of rooms</span>
+                    <span>{{ reservation.num_rooms }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span>Number of nights</span>
+                    <span>{{ reservation.check_out|timeuntil:reservation.check_in }} nights</span>
+                </div>
+                <div class="border-t border-gray-300 my-2"></div>
+                <div class="flex justify-between font-bold text-gray-800">
+                    <span>Total paid</span>
+                    <span class="text-xl text-green-700">${{ reservation.total_price }}</span>
+                </div>
+                <div class="text-xs text-gray-500 text-right mt-1">* All taxes and fees included</div>
+            </div>
+        </div>
+
+        <!-- Footer & Print Actions -->
+        <div class="px-6 py-4 bg-white border-t border-gray-100 flex justify-between items-center flex-wrap gap-3">
+            <div class="text-sm text-gray-600">
+                <i class="fas fa-check-circle text-green-600"></i> Checkout completed on {% now "F j, Y" %}
+            </div>
+            <div class="flex gap-3">
+                <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm transition">
+                    <i class="fas fa-print mr-1"></i> Print Receipt
+                </button>
+                <a href="{% url 'admin_reservations' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-sm transition">
+                    Back to Reservations
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optional: watermark / thank you -->
+    <div class="text-center text-gray-400 text-xs mt-6">
+        <i class="fas fa-globe"></i> Grand Horizon Hotels – Thank you for choosing us
+    </div>
+</div>
+
+<style>
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        #receipt, #receipt * {
+            visibility: visible;
+        }
+        #receipt {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+        .no-print, .no-print * {
+            display: none !important;
+        }
+        button, a {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}

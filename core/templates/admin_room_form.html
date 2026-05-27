@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    input, select, textarea {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+        background-color: white;
+    }
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+    select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1rem;
+    }
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+    input[type="file"] {
+        padding: 0.4rem;
+        background-color: #f9fafb;
+    }
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+    .checkbox-group input {
+        width: auto;
+        margin: 0;
+    }
+    .checkbox-group label {
+        margin: 0;
+        font-weight: normal;
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    .full-width {
+        grid-column: span 2;
+    }
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        .full-width {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    <div class="flex flex-col md:flex-row gap-8">
+        
+        <!-- LEFT COLUMN: Room Form (2/3 width) -->
+        <div class="md:w-2/3">
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-blue-700 px-6 py-4">
+                    <h2 class="text-xl font-bold text-white">{% if title %}{{ title }}{% else %}Room Form{% endif %}</h2>
+                    <p class="text-indigo-100 text-xs mt-1">Fill in all room details below</p>
+                </div>
+                <form method="POST" enctype="multipart/form-data" class="p-6">
+                    {% csrf_token %}
+                    
+                    <!-- Use a grid for better alignment -->
+                    <div class="form-grid">
+                        {% for field in form %}
+                            {% if field.name in 'name price_per_night total_rooms max_guests room_size bed_type floor_level view_type inner_phone' %}
+                                <!-- These fields go into the grid columns automatically -->
+                                <div>
+                                    <label class="block text-gray-700 font-medium text-sm mb-1">{{ field.label }}</label>
+                                    {% if field.field.widget.input_type == 'checkbox' %}
+                                        <div class="checkbox-group">
+                                            {{ field }}
+                                            <label class="text-gray-600 text-sm">{{ field.help_text }}</label>
+                                        </div>
+                                    {% else %}
+                                        {{ field }}
+                                    {% endif %}
+                                    {% if field.errors %}
+                                        <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                                    {% endif %}
+                                    {% if field.help_text and field.field.widget.input_type != 'checkbox' %}
+                                        <p class="text-gray-400 text-xs mt-1">{{ field.help_text }}</p>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <!-- Full width fields: description, amenities, image, and checkboxes (but checkboxes are already handled inline) -->
+                                <div class="full-width">
+                                    <label class="block text-gray-700 font-medium text-sm mb-1">{{ field.label }}</label>
+                                    {% if field.field.widget.input_type == 'checkbox' %}
+                                        <div class="checkbox-group">
+                                            {{ field }}
+                                            <label class="text-gray-600 text-sm">{{ field.help_text }}</label>
+                                        </div>
+                                    {% else %}
+                                        {{ field }}
+                                    {% endif %}
+                                    {% if field.errors %}
+                                        <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                                    {% endif %}
+                                    {% if field.help_text and field.field.widget.input_type != 'checkbox' %}
+                                        <p class="text-gray-400 text-xs mt-1">{{ field.help_text }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="mt-6 w-full bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-medium py-2.5 rounded-lg text-sm transition shadow-sm">
+                        Save Room
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Smart Tips & Guidelines (1/3 width) -->
+        <div class="md:w-1/3">
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-sm p-5 sticky top-24">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-lightbulb text-amber-500 text-xl"></i>
+                    <h3 class="text-md font-bold text-gray-800">📘 Room Management Tips</h3>
+                </div>
+                
+                <div class="space-y-4 text-sm text-gray-700">
+                    <div class="border-l-3 border-indigo-400 pl-3">
+                        <p class="font-semibold">🏷️ Name & Price</p>
+                        <p class="text-xs text-gray-600">Use clear, attractive names like “Deluxe Ocean View”. Price should match the value – check competitors.</p>
+                    </div>
+                    <div class="border-l-3 border-indigo-400 pl-3">
+                        <p class="font-semibold">📏 Room Size & Bed Type</p>
+                        <p class="text-xs text-gray-600">Guests love exact numbers (e.g., “32 m²”) and bed details (e.g., “2 double beds”). Be accurate.</p>
+                    </div>
+                    <div class="border-l-3 border-indigo-400 pl-3">
+                        <p class="font-semibold">👥 Max Guests</p>
+                        <p class="text-xs text-gray-600">Set realistic limits. Families often search for rooms that fit 3–4 people.</p>
+                    </div>
+                    <div class="border-l-3 border-indigo-400 pl-3">
+                        <p class="font-semibold">🏞️ View & Floor</p>
+                        <p class="text-xs text-gray-600">“High floor” and “Mountain view” are strong selling points. Mention if it’s a landmark or quiet street view.</p>
+                    </div>
+                    <div class="border-l-3 border-indigo-400 pl-3">
+                        <p class="font-semibold">🎁 Amenities</p>
+                        <p class="text-xs text-gray-600">List key items: Air conditioning, Free Wi‑Fi, Minibar, Soundproofing, Safe, etc. Use commas or each on a new line.</p>
+                    </div>
+                    <div class="border-l-3 border-indigo-400 pl-3">
+                        <p class="font-semibold">✅ Free Cancellation / Breakfast / Shuttle</p>
+                        <p class="text-xs text-gray-600">These increase conversion. Be honest – only check if truly free and available.</p>
+                    </div>
+                    <div class="border-l-3 border-indigo-400 pl-3">
+                        <p class="font-semibold">🖼️ Image</p>
+                        <p class="text-xs text-gray-600">Upload high‑quality, well‑lit photos (at least 1200×800px). Show bed, bathroom, and view.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-indigo-200 text-center">
+                    <i class="fas fa-chart-line text-indigo-500 text-sm"></i>
+                    <p class="text-xs text-gray-500 mt-1">Well‑detailed rooms get <span class="font-bold">30% more bookings</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
